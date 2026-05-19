@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   PAPER  —  cream stock + risograph noise overlay + soft vignette
+   ============================================================ */
+@layer base {
+  html, body {
+    background: theme('colors.warm-cream.DEFAULT');
+    color: theme('colors.aubergine.DEFAULT');
+  }
+
+  body {
+    font-family: theme('fontFamily.sans');
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+    line-height: 1.55;
+  }
+}
+
+/* Risograph paper-grain noise — fixed full-screen multiply overlay */
+.paper-grain::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.42;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.23  0 0 0 0 0.12  0 0 0 0 0.18  0 0 0 0.55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* Warm vignette — pomegranate top-right, cobalt bottom-left */
+.paper-grain::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 95% 0%, rgba(184, 34, 48, 0.07), transparent 70%),
+    radial-gradient(60% 50% at 0% 100%, rgba(30, 58, 119, 0.05), transparent 70%);
+}
+
+/* ============================================================
+   REUSABLE PATTERNS
+   ============================================================ */
+@layer components {
+
+  /* The arch frame — borrowed straight from moodboard 2.jpeg */
+  .arch {
+    aspect-ratio: 3 / 4;
+    border-radius: theme('borderRadius.arch');
+    overflow: hidden;
+    isolation: isolate;
+    box-shadow:
+      0 28px 60px -28px rgba(38, 19, 33, 0.55),
+      0 0 0 8px theme('colors.warm-cream.DEFAULT'),
+      0 0 0 9px rgba(58, 30, 47, 0.22);
+  }
+  .arch-inner-border {
+    position: absolute;
+    inset: 14px;
+    border-radius: theme('borderRadius.arch');
+    border: 1px solid rgba(242, 230, 201, 0.4);
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  /* Postage stamp — scalloped/perforated edge */
+  .stamp {
+    --r: 5px;
+    -webkit-mask:
+      radial-gradient(var(--r) at var(--r) var(--r), transparent 98%, #000)
+      calc(-1 * var(--r)) calc(-1 * var(--r)) /
+      calc(2 * var(--r)) calc(2 * var(--r));
+            mask:
+      radial-gradient(var(--r) at var(--r) var(--r), transparent 98%, #000)
+      calc(-1 * var(--r)) calc(-1 * var(--r)) /
+      calc(2 * var(--r)) calc(2 * var(--r));
+  }
+
+  /* Page-frame hairline border */
+  .page-frame::before {
+    content: '';
+    position: absolute;
+    inset: clamp(0.75rem, 1.4vw, 1.4rem);
+    border: 1px solid theme('colors.aubergine.DEFAULT');
+    opacity: 0.28;
+    pointer-events: none;
+  }
+
+  /* Tag-strip fade-out edges */
+  .tag-mask {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  }
+
+  /* Handwritten-accent placeholder until the brand woff2 arrives.
+     Don't use this for body copy — only for short signatures. */
+  .handwritten-placeholder {
+    font-family: theme('fontFamily.hand');
+    font-style: italic;
+  }
+}
+
+/* ============================================================
+   COVERFLOW SLIDER  —  preserve-3d so manual rotateY/translateZ
+   transforms applied per-slide actually render in 3D space.
+   ============================================================ */
+.kc-coverflow .swiper-wrapper {
+  transform-style: preserve-3d;
+}
+.kc-coverflow .swiper-slide {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+/* ============================================================
+   ACCESSIBILITY  —  respect prefers-reduced-motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
